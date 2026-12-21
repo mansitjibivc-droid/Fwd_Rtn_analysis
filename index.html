@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Forward &amp; Return Dashboard</title>
+<style>
+:root{--bg:#fbfafc;--card:#fff;--ink:#2a2530;--mute:#8a8392;--line:#ece8ef;--plum:#6b4b82;--plum2:#f1eaf6}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 20px 70px}
+.hero{background:linear-gradient(120deg,#fdf1f5 0%,#f6f0fa 100%);border:1px solid var(--line);border-radius:18px;padding:22px 20px;text-align:center;margin-bottom:12px}
+.hero h1{margin:0;font-size:24px;font-weight:700;color:var(--plum);letter-spacing:-.3px}
+.hero p{margin:4px 0 0;font-size:12.5px;color:var(--mute)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-bottom:12px}
+.tools button{border:1px solid #e3d3ea;background:#fff;color:var(--plum);border-radius:10px;padding:7px 14px;font:600 12.5px inherit;font-family:inherit;cursor:pointer}
+.tools button:hover{background:var(--plum2)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:1px solid var(--line);background:#fff;border-radius:12px 12px 0 0;padding:9px 20px;font:600 13.5px inherit;font-family:inherit;color:var(--mute);cursor:pointer}
+.tab.on{background:var(--plum);border-color:var(--plum);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 3px rgba(60,40,80,.05)}
+.filters{padding:16px;margin-bottom:14px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;align-items:end}
+.fl{font-size:11px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.dd{position:relative}
+.dd>button{width:100%;text-align:left;background:#fcfbfd;border:1px solid var(--line);border-radius:10px;padding:8px 28px 8px 10px;font:500 13px inherit;font-family:inherit;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.dd>button::after{content:"";position:absolute;right:11px;top:13px;border:4px solid transparent;border-top-color:var(--mute)}
+.dd.act>button{background:var(--plum2);border-color:#dccdea;color:var(--plum)}
+.panel{display:none;position:absolute;z-index:30;top:100%;left:0;margin-top:4px;width:max(100%,260px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(60,40,80,.16);padding:8px}
+.dd.open .panel{display:block}
+.panel input[type=search]{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:13px inherit;font-family:inherit;outline:none;margin-bottom:6px}
+.pa{display:flex;justify-content:space-between;font-size:12px;margin:0 2px 4px}.pa a{color:var(--plum);cursor:pointer;font-weight:600}
+.opts{max-height:220px;overflow:auto}
+.opts label{display:flex;gap:8px;align-items:center;padding:5px 4px;border-radius:6px;cursor:pointer;font-size:13px}
+.opts label:hover{background:#f6f3f8}
+.opts span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rst{border:1px solid #e3d3ea;background:var(--plum2);color:var(--plum);border-radius:10px;padding:9px 12px;font:600 13px inherit;font-family:inherit;cursor:pointer}
+.jump{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px;position:sticky;top:0;z-index:15;background:rgba(251,250,252,.94);padding:8px 0;backdrop-filter:blur(4px)}
+.jump b{font-size:12px;color:var(--mute);margin-right:4px}
+.chip{border:1px solid #e3d3ea;background:#fff;color:var(--plum);border-radius:999px;padding:5px 14px;font:600 12.5px inherit;font-family:inherit;cursor:pointer}
+.chip:hover{background:var(--plum2)}
+.sec{margin-bottom:24px;scroll-margin-top:60px}
+.sec h2{margin:0 0 8px;font-size:17px;font-weight:700;color:var(--plum);text-align:center}
+.sec h2::after{content:"";display:block;width:44px;height:3px;border-radius:3px;background:linear-gradient(90deg,#e7b3c4,#c9b3dc);margin:6px auto 0}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:linear-gradient(120deg,#fdf1f5,#f6f0fa);border-bottom:1px solid var(--line);border-radius:16px 16px 0 0}
+.bar .t{font-size:12.5px;font-weight:600;color:var(--plum)}
+.bar input{border:1px solid #e3d3ea;border-radius:8px;padding:6px 10px;font:13px inherit;font-family:inherit;outline:none;width:210px;background:#fff}
+.tw{overflow:auto;max-height:520px;border-radius:0 0 16px 16px}
+table{border-collapse:separate;border-spacing:0;min-width:100%}
+th,td{padding:8px 12px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+thead th{position:sticky;background:#fff;z-index:3}
+thead tr.g th{top:0;text-align:center;font-size:12px;font-weight:700;color:var(--plum);border-bottom:1px solid var(--line);padding:9px 12px}
+thead tr.g th.wk{cursor:pointer;user-select:none}
+thead tr.g th.wk:hover,thead tr.g th.wk.s{background:var(--plum2)}
+thead tr.g th.ar::after{content:" \25BE"}thead tr.g th.ar.asc::after{content:" \25B4"}
+thead tr.m th{top:35px;font-size:11.5px;font-weight:600;color:var(--mute);border-bottom:2px solid var(--line);cursor:pointer;user-select:none}
+thead tr.m th.s{color:var(--plum)}
+thead tr.m th.s::after{content:" \25BE"}thead tr.m th.s.asc::after{content:" \25B4"}
+th.n,td.n{position:sticky;left:0;text-align:left;z-index:2;background:#fff;min-width:200px;max-width:280px;overflow:hidden;text-overflow:ellipsis;border-right:1px solid var(--line)}
+thead th.n{z-index:5}
+td{border-bottom:1px solid #f4f1f6;font-size:13px}
+.gb{border-left:1px solid var(--line)}
+.ga{background:#fff}.gz{background:#fbfaf9}
+tbody tr:hover td{background:#fbf7fc}
+.more{padding:10px;text-align:center;font-size:12.5px;color:var(--mute);border-top:1px solid var(--line)}
+.more button{border:1px solid #e3d3ea;background:var(--plum2);color:var(--plum);border-radius:8px;padding:4px 12px;font:600 12px inherit;font-family:inherit;cursor:pointer;margin-left:8px}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+.note{font-size:12px;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--plum);color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;z-index:100;display:none;max-width:90vw;box-shadow:0 8px 24px rgba(60,40,80,.25)}
+.modal{position:fixed;inset:0;background:rgba(42,37,48,.45);display:none;align-items:center;justify-content:center;z-index:90}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:16px;padding:22px;width:min(520px,92vw);box-shadow:0 20px 50px rgba(60,40,80,.3)}
+.mbox h3{margin:0 0 4px;color:var(--plum);font-size:17px}
+.mbox p{margin:0 0 12px;font-size:12.5px;color:var(--mute)}
+.mbox label{display:block;font-size:11px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;margin:10px 0 4px}
+.mbox input[type=text],.mbox input[type=password]{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:13px inherit;font-family:inherit}
+.mbox .rem{display:flex;gap:6px;align-items:center;font-size:12.5px;margin-top:10px;color:var(--ink);text-transform:none;letter-spacing:0;font-weight:500}
+.mact{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.mact button{border:1px solid #e3d3ea;background:var(--plum2);color:var(--plum);border-radius:10px;padding:8px 16px;font:600 13px inherit;font-family:inherit;cursor:pointer}
+.mact button.pri{background:var(--plum);color:#fff;border-color:var(--plum)}
+#upmsg{margin-top:10px;font-size:12.5px;min-height:18px;word-break:break-word}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero"><h1 id="ttl">Forward &amp; Return Dashboard</h1><p id="src">Loading…</p></div>
+  <div class="tools">
+    <button id="bSync" title="Re-pull the latest data published in the GitHub repo">GitHub Sync</button>
+    <button id="bPublic" title="Copy the public link">Public</button>
+    <button id="bExport" title="Download the current view as JSON">Export JSON</button>
+    <button id="bNew" title="Commit a new CSV to the GitHub repo">Upload new</button>
+    <button id="bCsv" title="Load a CSV from your computer into this page">Upload CSV</button>
+    <input type="file" id="fileCsv" accept=".csv,.gz" multiple hidden>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="card filters"><div class="fgrid" id="fgrid"></div></div>
+  <div class="jump" id="jump"></div>
+  <div id="secs"></div>
+  <p class="note" id="note"></p>
+</div>
+<div id="toast"></div>
+<div class="modal" id="mNew"><div class="mbox">
+  <h3>Upload new data to GitHub</h3>
+  <p>Commits the CSV (gzipped in your browser) to the repo. GitHub Pages refreshes in about 1 min; then press <b>GitHub Sync</b>.</p>
+  <label>Repository (owner/name)</label><input type="text" id="upRepo" placeholder="your-user/your-repo">
+  <label>Personal access token (Contents: read &amp; write)</label><input type="password" id="upTok" placeholder="github_pat_…">
+  <label class="rem"><input type="checkbox" id="upRem"> Remember token in this browser</label>
+  <label>CSV file</label><input type="file" id="upFile" accept=".csv,.gz">
+  <label>Save as (data/forward*.csv.gz or data/return*.csv.gz)</label><input type="text" id="upPath" placeholder="data/forward.csv.gz">
+  <div id="upmsg"></div>
+  <div class="mact"><button id="upCancel">Close</button><button class="pri" id="upGo">Commit to GitHub</button></div>
+</div></div>
+<script>
+const $=s=>document.querySelector(s);
+const nf=n=>Math.round(n).toLocaleString('en-IN');
+const dash=v=>v?nf(v):'-';
+const pc=v=>!v?'-':v<0.01?'<0.01%':v.toFixed(2)+'%';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const KINDS={'|u1':Uint8Array,'<u2':Uint16Array,'<u4':Uint32Array,'<i4':Int32Array,'<f8':Float64Array};
+
+/* ---------- config ---------- */
+const CFG={
+ f:{file:'forward',week:'order_week',mets:['net_units','net_gmv','rto_units','rvp_units'],M:4,
+    title:'Forward Analysis – Net Units, Net GMV, RTO & RVP',
+    filters:[['order_week','Order week'],['mega_category','Mega category'],['brand','Brand'],['analytic_super_category','Super Category'],['cms_vertical','CMS Vertical'],['analytic_vertical','Analytical Vertical'],['return_reason','Return reason'],['return_sub_reason','Return sub reason'],['payment_type','Payment type'],['service_profile','Service profile']],
+    secs:[['analytic_super_category','Super Category','Super Category'],['analytic_vertical','Analytical Vertical','Analytical Vertical'],['cms_vertical','CMS Vertical','CMS Vertical'],['return_reason','Return Reason','Return_reason'],['mega_category','Mega Category','Mega Category'],['return_sub_reason','Return Sub Reason','Return_Sub_reason'],['payment_type','Payment Type','Payment_type'],['service_profile','Service Profile','Service_profile']],
+    head:{u:['Net units','Net GMV','RTO units','RVP units'],p:['Net %','Net GMV %','RTO %','RVP %']},defSort:0,
+    note:{u:'Net units, Net GMV, RTO units and RVP units by order week. Click a week to sort by it.',p:'Every % is the row\'s share of that week\'s overall total (Net %, Net GMV %, RTO %, RVP %), so each column adds up to 100% across a section. Click a week to sort by it.'}},
+ r:{file:'return',week:'pv_week',mets:['rto','rvp'],M:3,
+    title:'Return Analysis – RTO, RVP & RI',
+    filters:[['order_week','Order week'],['pv_week','PV week'],['product_detail_cms_vertical','CMS vertical'],['product_categorization_dim_super_category','Super category'],['brand','Brand'],['destination_area','Destination area']],
+    secs:[['destination_area','Destination','Destination'],['product_categorization_dim_super_category','Super Category','Super Cat'],['product_detail_cms_vertical','CMS Vertical','Vertical'],['brand','Brand','Brand']],
+    head:{u:['RTO qty','RVP qty','RI qty'],p:['RTO %','RVP %','RI %']},defSort:2,
+    note:{u:'RTO, RVP and RI (RTO + RVP) quantity received, by PV week. Click a week to sort by it.',p:'Percentages = share of the PV week\'s total RTO qty (RTO %), RVP qty (RVP %) and RTO + RVP qty (RI %). Click a week to sort by it.'}}
+};
+const TABS=[['f','u','Forward – Units'],['f','p','Forward – %'],['r','u','Return – Units'],['r','p','Return – %']];
+let cur=0,sel={f:{},r:{}},sortS={},lim={},search={},ready={},dsr={},srcNote={};
+
+/* ---------- loading: reads data/<forward|return>.csv.gz straight from the repo ---------- */
+async function load(k){
+  if(ready[k])return;const c=CFG[k];
+  for(const u of [`data/${c.file}.csv.gz`,`data/${c.file}.csv`]){
+    const r=await fetch(u,{cache:'no-cache'});
+    if(!r.ok)continue;
+    const d=await parseCsvFiles([{name:u,stream:()=>r.body}],k,n=>{$('#secs').innerHTML='<div class="empty">Loading '+c.file+' data… '+n.toLocaleString('en-IN')+' rows</div>'});
+    dsr[k]={...d,generated:new Date().toLocaleString()};srcNote[k]='data/'+u.split('/')[1]+' loaded '+dsr[k].generated;ready[k]=1;return;
+  }
+  throw new Error('data/'+c.file+'.csv.gz not found in the repo');
+}
+
+/* ---------- filters ---------- */
+function buildFilters(){
+  const k=TABS[cur][0],c=CFG[k],L=dsr[k].lists,g=$('#fgrid');g.innerHTML='';
+  c.filters.filter(([d])=>L[d]).forEach(([d,name])=>g.appendChild(dropdown(k,d,name,L[d])));
+  const b=document.createElement('button');b.className='rst';b.textContent='Reset filters';
+  b.onclick=()=>{sel[k]={};buildFilters();render()};g.appendChild(b);
+}
+function dropdown(k,d,name,vals){
+  const S=sel[k],w=document.createElement('div');w.className='dd';
+  w.innerHTML=`<div class="fl">${name}</div><button type="button"></button><div class="panel"><input type="search" placeholder="Search ${vals.length.toLocaleString('en-IN')} options"><div class="pa"><a data-a="all">Select all</a><a data-a="clr">Clear</a></div><div class="opts"></div></div>`;
+  const btn=w.querySelector('button'),opts=w.querySelector('.opts'),q=w.querySelector('input');
+  const upd=()=>{const s=S[d],n=s?s.size:0;btn.textContent=n?(n===1?vals[[...s][0]]:n+' selected'):'All';w.classList.toggle('act',n>0)};
+  const draw=()=>{const t=q.value.toLowerCase();let h='',sh=0;
+    for(let i=0;i<vals.length&&sh<300;i++){if(t&&!vals[i].toLowerCase().includes(t))continue;sh++;
+      h+=`<label><input type="checkbox" data-i="${i}" ${S[d]&&S[d].has(i)?'checked':''}><span title="${esc(vals[i])}">${esc(vals[i])}</span></label>`}
+    opts.innerHTML=h||'<div class="empty">No match</div>'};
+  btn.onclick=e=>{e.stopPropagation();const o=w.classList.contains('open');document.querySelectorAll('.dd.open').forEach(x=>x.classList.remove('open'));if(!o){w.classList.add('open');draw();q.focus()}};
+  w.querySelector('.panel').onclick=e=>e.stopPropagation();
+  q.oninput=draw;
+  opts.onchange=e=>{const i=+e.target.dataset.i;(S[d]=S[d]||new Set());e.target.checked?S[d].add(i):S[d].delete(i);upd();render()};
+  w.querySelector('[data-a=all]').onclick=()=>{S[d]=new Set(vals.map((_,i)=>i));draw();upd();render()};
+  w.querySelector('[data-a=clr]').onclick=()=>{S[d]=new Set();draw();upd();render()};
+  upd();return w;
+}
+document.addEventListener('click',()=>document.querySelectorAll('.dd.open').forEach(x=>x.classList.remove('open')));
+
+/* ---------- aggregation (per week, no totals shown) ---------- */
+function aggregate(k){
+  const c=CFG[k],D=dsr[k],N=D.n,cols=D.cols,L=D.lists,K=c.mets.length;
+  const mask=new Uint8Array(N).fill(1);
+  for(const [d,s] of Object.entries(sel[k])){
+    if(!s||!s.size)continue;const ok=new Uint8Array(L[d].length);s.forEach(i=>ok[i]=1);const col=cols[d];
+    for(let i=0;i<N;i++)if(!ok[col[i]])mask[i]=0;
+  }
+  const wl=L[c.week],wsel=sel[k][c.week];
+  const weeks=[];for(let i=wl.length-1;i>=0;i--)if(!wsel||!wsel.size||wsel.has(i))weeks.push(i);
+  const pos=new Int16Array(wl.length).fill(-1);weeks.forEach((w,j)=>pos[w]=j);
+  const G=weeks.length,stride=G*K;
+  const mc=c.mets.map(m=>cols[m]),wcol=cols[c.week];
+  const wtot=new Float64Array(stride);
+  const secs=c.secs.filter(([d])=>cols[d]);
+  const accs=secs.map(([d])=>({d,col:cols[d],a:new Float64Array(L[d].length*stride)}));
+  for(let i=0;i<N;i++){
+    if(!mask[i])continue;const p=pos[wcol[i]];if(p<0)continue;
+    for(let m=0;m<K;m++)wtot[p*K+m]+=mc[m][i];
+    for(let s=0;s<accs.length;s++){const base=accs[s].col[i]*stride+p*K,a=accs[s].a;
+      for(let m=0;m<K;m++)a[base+m]+=mc[m][i]}
+  }
+  return {weeks,G,K,stride,wtot,accs,secs};
+}
+function disp(k,mode,a,off,g,den){
+  if(k==='f'){
+    const o=off+g*4,net=a[o],gmv=a[o+1],rto=a[o+2],rvp=a[o+3],t=g*4;
+    return mode==='u'?[net,gmv,rto,rvp]:[den[t]?net/den[t]*100:0,den[t+1]?gmv/den[t+1]*100:0,den[t+2]?rto/den[t+2]*100:0,den[t+3]?rvp/den[t+3]*100:0];
+  }
+  const o=off+g*2,rto=a[o],rvp=a[o+1],t=g*2;
+  if(mode==='u')return [rto,rvp,rto+rvp];
+  return [den[t]?rto/den[t]*100:0,den[t+1]?rvp/den[t+1]*100:0,(den[t]+den[t+1])?(rto+rvp)/(den[t]+den[t+1])*100:0];
+}
+function denoms(A){
+  const wt=dsr.r.weekTotals||{},L=dsr.r.lists.pv_week,t=new Float64Array(A.stride);
+  A.weeks.forEach((w,j)=>{const x=wt[L[w]]||{};t[j*2]=x.rto_week_total||0;t[j*2+1]=x.rvp_week_total||0});
+  return t;
+}
+function context(k,mode){const A=aggregate(k);return {A,den:k==='r'&&mode==='p'?denoms(A):A.wtot}}
+function rowIdx(k,mode,A,den,si,key,q){
+  const c=CFG[k],M=c.M,ac=A.accs[si],names=dsr[k].lists[ac.d],card=names.length,stride=A.stride;
+  const sk=sortS[key]||{c:c.defSort,dir:-1},idxs=[];
+  for(let i=0;i<card;i++){
+    const off=i*stride;let nz=false;for(let m=0;m<stride;m++)if(ac.a[off+m]){nz=true;break}
+    if(!nz)continue;if(q&&!names[i].toLowerCase().includes(q))continue;idxs.push(i);
+  }
+  const g=Math.floor(sk.c/M),j=sk.c%M,keyv=new Float64Array(card);
+  if(sk.c>=0&&g<A.G)for(const i of idxs)keyv[i]=disp(k,mode,ac.a,i*stride,g,den)[j];
+  if(sk.c===-1)idxs.sort((x,y)=>names[x].localeCompare(names[y])*sk.dir);
+  else idxs.sort((x,y)=>(keyv[x]-keyv[y])*sk.dir||0);
+  return idxs;
+}
+
+/* ---------- render ---------- */
+let tmr=null;
+function render(){clearTimeout(tmr);tmr=setTimeout(doRender,30)}
+function doRender(){
+  const [k,mode]=TABS[cur],c=CFG[k],M=c.M,fmt=mode==='u'?dash:pc;
+  if(!ready[k])return;
+  const {A,den}=context(k,mode);
+  const L=dsr[k].lists,G=A.G,stride=A.stride;
+  $('#ttl').textContent=c.title;
+  const wk=L[c.week],ws=A.weeks.map(w=>wk[w]);
+  $('#src').textContent=`Source: ${c.file} data · ${k==='f'?'order':'PV'} weeks ${wk[0]} to ${wk[wk.length-1]} · ${srcNote[k]||'updated '+dsr[k].generated}`;
+  $('#note').textContent=c.note[mode];
+  const html=A.secs.map(([d,title,short],si)=>{
+    const key=k+mode+d,ac=A.accs[si],names=L[d],q=(search[key]||'').toLowerCase();
+    const idxs=rowIdx(k,mode,A,den,si,key,q),sk=sortS[key]||{c:c.defSort,dir:-1};
+    const shown=idxs.slice(0,lim[key]||100);
+    const gcls=gg=>gg%2?'gz':'ga';
+    let h=`<section class="sec" id="sec-${d}"><h2>${title} – ${mode==='u'?(k==='f'?'Units & GMV':'RTO, RVP & RI'):'Share %'}</h2><div class="card"><div class="bar"><span class="t">${esc(c.head[mode].join(' / '))} · ${idxs.length.toLocaleString('en-IN')} ${short.toLowerCase()} value${idxs.length===1?'':'s'}</span><input type="search" data-s="${key}" placeholder="Search ${esc(short)}..." value="${esc(search[key]||'')}"></div>`;
+    if(!idxs.length){h+='<div class="empty">No data for the current filters</div></div></section>';return h}
+    h+=`<div class="tw"><table><thead><tr class="g"><th class="n" rowspan="2" data-k="${key}" data-c="-1" style="cursor:pointer">${esc(short)}</th>`;
+    for(let gg=0;gg<G;gg++){
+      const inG=sk.c>=gg*M&&sk.c<gg*M+M,ex=sk.c===gg*M;
+      h+=`<th colspan="${M}" title="Click to sort by this week" class="gb wk ${gcls(gg)}${inG?' s':''}${ex?' ar'+(sk.dir>0?' asc':''):''}" data-k="${key}" data-c="${gg*M}">${esc(ws[gg])}</th>`;
+    }
+    h+='</tr><tr class="m">';
+    for(let gg=0;gg<G;gg++)for(let m=0;m<M;m++){const cc=gg*M+m;h+=`<th class="${m===0?'gb ':''}${gcls(gg)}${sk.c===cc?' s'+(sk.dir>0?' asc':''):''}" data-k="${key}" data-c="${cc}">${c.head[mode][m]}</th>`}
+    h+='</tr></thead><tbody>';
+    for(const i of shown){
+      h+=`<tr><td class="n" title="${esc(names[i])}">${esc(names[i])}</td>`;
+      for(let gg=0;gg<G;gg++){const v=disp(k,mode,ac.a,i*stride,gg,den);
+        for(let m=0;m<M;m++)h+=`<td class="${m===0?'gb':''}">${fmt(v[m])}</td>`}
+      h+='</tr>';
+    }
+    h+='</tbody></table></div>';
+    if(idxs.length>shown.length)h+=`<div class="more">Showing ${shown.length.toLocaleString('en-IN')} of ${idxs.length.toLocaleString('en-IN')}<button data-more="${key}">Show 200 more</button></div>`;
+    return h+'</div></section>';
+  }).join('');
+  const sy=window.scrollY;
+  const ae=document.activeElement,keep=ae&&ae.dataset&&ae.dataset.s,pos=keep?ae.selectionStart:0;
+  $('#secs').innerHTML=html;
+  if(keep){const e=document.querySelector(`input[data-s="${keep}"]`);if(e){e.focus();e.setSelectionRange(pos,pos)}}
+  window.scrollTo(0,sy);
+  $('#jump').innerHTML='<b>Jump to:</b>'+A.secs.map(([d,t,s])=>`<button class="chip" data-j="sec-${d}">${esc(s)}</button>`).join('');
+}
+document.addEventListener('click',e=>{
+  const j=e.target.closest('[data-j]');if(j){const el=document.getElementById(j.dataset.j);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
+  const th=e.target.closest('th[data-c]');
+  if(th){const key=th.dataset.k,cc=+th.dataset.c,cu=sortS[key]||{c:CFG[TABS[cur][0]].defSort,dir:-1};sortS[key]={c:cc,dir:cu.c===cc?-cu.dir:(cc===-1?1:-1)};doRender();return}
+  const mo=e.target.closest('[data-more]');if(mo){lim[mo.dataset.more]=(lim[mo.dataset.more]||100)+200;doRender()}
+});
+document.addEventListener('input',e=>{const s=e.target.dataset&&e.target.dataset.s;if(s){search[s]=e.target.value;lim[s]=100;render()}});
+
+async function showTab(i){
+  cur=i;buildTabs();const k=TABS[cur][0];
+  try{
+    if(!ready[k]){$('#secs').innerHTML='<div class="empty">Loading data…</div>';$('#jump').innerHTML='';await load(k)}
+    buildFilters();doRender();
+  }catch(err){
+    $('#fgrid').innerHTML='';$('#jump').innerHTML='';
+    $('#secs').innerHTML='<div class="empty">Could not load '+CFG[k].file+' data: '+esc(err.message)+'.<br>Use <b>Upload CSV</b> to load a file now, or <b>Upload new</b> to publish one to GitHub.</div>';
+  }
+}
+function buildTabs(){
+  $('#tabs').innerHTML=TABS.map((t,i)=>`<button class="tab ${i===cur?'on':''}" data-t="${i}">${t[2]}</button>`).join('');
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(+b.dataset.t));
+}
+
+/* ---------- helpers ---------- */
+let toastT;
+function toast(msg,ms=3500){const t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',ms)}
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+function repoInfo(){
+  const h=location.hostname;
+  if(/\.github\.io$/.test(h)){const o=h.split('.')[0];return o+'/'+(location.pathname.split('/')[1]||o+'.github.io')}
+  return store.get('gh_repo')||'';
+}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+
+/* ---------- GitHub Sync ---------- */
+$('#bSync').onclick=async()=>{
+  toast('Syncing with GitHub…',60000);
+  try{
+    const loaded=['f','r'].filter(k=>ready[k]);
+    loaded.forEach(k=>{ready[k]=0;delete dsr[k]});
+    for(const k of loaded)await load(k);
+    const k=TABS[cur][0];if(ready[k]){buildFilters();doRender()}
+    let extra='';const repo=repoInfo();
+    if(repo){try{const r=await fetch(`https://api.github.com/repos/${repo}/commits?path=data&per_page=1`);if(r.ok){const j=await r.json();if(j[0])extra=' · last data commit '+new Date(j[0].commit.committer.date).toLocaleString()}}catch(e){}}
+    toast('Synced · data built '+(dsr[k]?dsr[k].generated:'')+extra,5000);
+  }catch(err){toast('Sync failed: '+err.message,6000)}
+};
+
+/* ---------- Public ---------- */
+let visibility='';
+(async()=>{const repo=repoInfo();if(!repo)return;try{const r=await fetch('https://api.github.com/repos/'+repo);if(r.ok){const j=await r.json();visibility=j.private?'private':'public';$('#bPublic').title='Repository is '+visibility+' – click to copy the link'}}catch(e){}})();
+$('#bPublic').onclick=async()=>{
+  const url=location.href.split('#')[0];
+  try{await navigator.clipboard.writeText(url)}catch(e){prompt('Copy this link:',url)}
+  toast('Public link copied'+(visibility?' · repository is '+visibility:'')+(visibility==='private'?' (private repos need a paid plan for Pages)':''));
+};
+
+/* ---------- Export JSON ---------- */
+$('#bExport').onclick=()=>{
+  const [k,mode]=TABS[cur],c=CFG[k];
+  if(!ready[k]){toast('No data loaded on this tab');return}
+  const {A,den}=context(k,mode),L=dsr[k].lists,M=c.M,wk=L[c.week],ws=A.weeks.map(w=>wk[w]);
+  const out={dashboard:TABS[cur][2],data:dsr[k].generated,exported:new Date().toISOString(),filters:{},weeks:ws,metrics:c.head[mode],sections:{}};
+  for(const [d,s] of Object.entries(sel[k]))if(s&&s.size)out.filters[d]=[...s].map(i=>L[d][i]);
+  A.secs.forEach(([d,title],si)=>{
+    const key=k+mode+d,idxs=rowIdx(k,mode,A,den,si,key,''),ac=A.accs[si],names=L[d];
+    out.sections[title]=idxs.map(i=>{const row={name:names[i],weeks:{}};
+      for(let g=0;g<A.G;g++){const v=disp(k,mode,ac.a,i*A.stride,g,den),o={};
+        for(let m=0;m<M;m++)o[c.head[mode][m]]=mode==='p'?+v[m].toFixed(4):v[m];row.weeks[ws[g]]=o}
+      return row});
+  });
+  download(`dashboard_${TABS[cur][2].replace(/[^\w]+/g,'_')}.json`,JSON.stringify(out),'application/json');
+  toast('Exported current view as JSON');
+};
+
+/* ---------- CSV reading ---------- */
+const ALIAS={mega_cat:'mega_category',megacategory:'mega_category',return_item_reason:'return_reason',return_item_sub_reason:'return_sub_reason',order_payment_type:'payment_type',shipped_units:'net_units',shipped_gmv:'net_gmv'};
+const canon=h=>{h=h.trim().replace(/^\uFEFF/,'').toLowerCase();return ALIAS[h]||h};
+async function* csvLines(file){
+  let stream=file.stream();
+  if(/\.gz$/i.test(file.name))stream=stream.pipeThrough(new DecompressionStream('gzip'));
+  const rd=stream.getReader(),dec=new TextDecoder();let rest='';
+  for(;;){
+    const {done,value}=await rd.read();
+    if(done){rest+=dec.decode();if(rest)yield rest;return}
+    const parts=(rest+dec.decode(value,{stream:true})).split('\n');rest=parts.pop();
+    for(const p of parts)yield p.endsWith('\r')?p.slice(0,-1):p;
+  }
+}
+function splitLine(l){
+  if(l.indexOf('"')<0)return l.split(',');
+  const o=[];let cur='',q=false;
+  for(let i=0;i<l.length;i++){const ch=l[i];
+    if(q){if(ch==='"'){if(l[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}
+    else if(ch==='"')q=true;else if(ch===','){o.push(cur);cur=''}else cur+=ch}
+  o.push(cur);return o;
+}
+function kindOf(hdr){return hdr.includes('wh_rvp_rto_flag')?'r':hdr.includes('net_units')&&hdr.includes('rto_units')?'f':null}
+async function peekKind(file){for await(const l of csvLines(file))return kindOf(splitLine(l).map(canon));return null}
+class Col{constructor(T){this.T=T;this.a=new T(1<<16);this.n=0}
+  push(v){if(this.n===this.a.length){const b=new this.T(this.a.length*2);b.set(this.a);this.a=b}this.a[this.n++]=v}
+  done(){return this.a.slice(0,this.n)}}
+const normWeek=s=>/^\d+$/.test(s)?'W'+s.padStart(2,'0'):s;
+const FDIMS=['order_week','mega_category','analytic_super_category','cms_vertical','analytic_vertical','brand','return_reason','return_sub_reason','payment_type','service_profile'];
+const RDIMS=['order_week','pv_week','product_detail_cms_vertical','product_categorization_dim_super_category','brand','destination_area'];
+async function parseCsvFiles(files,kind,onProg){
+  const dims=kind==='f'?FDIMS:RDIMS,mets=kind==='f'?['net_units','net_gmv','rto_units','rvp_units']:['rto','rvp'];
+  const maps={},dcol={},mcol={};
+  dims.forEach(d=>{maps[d]=new Map();dcol[d]=new Col(Uint32Array)});mets.forEach(m=>mcol[m]=new Col(Float64Array));
+  const wt={};let rows=0;
+  for(const f of files){
+    let idx=null,first=true;
+    for await(const line of csvLines(f)){
+      if(first){first=false;const h=splitLine(line).map(canon);
+        idx={};h.forEach((x,i)=>idx[x]=i);
+        const need=kind==='f'?['order_week','net_units','net_gmv','rto_units','rvp_units']:['order_week','pv_week','wh_rvp_rto_flag','total_quantity'];
+        const miss=need.filter(x=>!(x in idx));if(miss.length)throw new Error(f.name+': missing columns '+miss.join(', '));
+        continue}
+      if(!line)continue;
+      const r=splitLine(line);
+      for(const d of dims){
+        let v=d in idx?(r[idx[d]]||'').trim():'';if(!v)v='(blank)';else if(d.endsWith('week'))v=normWeek(v);
+        const mp=maps[d];let c=mp.get(v);if(c===undefined){c=mp.size;mp.set(v,c)}dcol[d].push(c)}
+      if(kind==='f'){for(const m of mets)mcol[m].push(+r[idx[m]]||0)}
+      else{const fl=(r[idx.wh_rvp_rto_flag]||'').trim().toLowerCase(),q=+r[idx.total_quantity]||0;
+        mcol.rto.push(fl==='rto'?q:0);mcol.rvp.push(fl==='rvp'?q:0);
+        const pv=normWeek((r[idx.pv_week]||'').trim()),w=wt[pv]||(wt[pv]={rto_week_total:0,rvp_week_total:0,sr:0,sv:0});
+        if('rto_week_total' in idx){w.rto_week_total=Math.max(w.rto_week_total,+r[idx.rto_week_total]||0);w.rvp_week_total=Math.max(w.rvp_week_total,+r[idx.rvp_week_total]||0)}
+        w.sr+=fl==='rto'?q:0;w.sv+=fl==='rvp'?q:0}
+      if(++rows%100000===0&&onProg)onProg(rows)
+    }
+  }
+  const lists={},cols={};
+  for(const d of dims){
+    const keys=[...maps[d].keys()].sort(),lut=new Uint32Array(keys.length),pos=new Map(keys.map((x,i)=>[x,i]));
+    for(const [x,i] of maps[d])lut[i]=pos.get(x);
+    const a=dcol[d].done();for(let i=0;i<a.length;i++)a[i]=lut[a[i]];
+    cols[d]=a;lists[d]=keys;
+  }
+  for(const m of mets)cols[m]=mcol[m].done();
+  let weekTotals;
+  if(kind==='r'){weekTotals={};for(const [p,w] of Object.entries(wt))weekTotals[p]={rto_week_total:w.rto_week_total||w.sr,rvp_week_total:w.rvp_week_total||w.sv}}
+  return {n:cols[dims[0]].length,cols,lists,weekTotals};
+}
+
+/* ---------- Upload CSV (this page only) ---------- */
+$('#bCsv').onclick=()=>$('#fileCsv').click();
+$('#fileCsv').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length)return;
+  try{
+    const groups={f:[],r:[]};
+    for(const f of files){const k=await peekKind(f);if(!k)throw new Error(f.name+': not a forward or return file (columns not recognised)');groups[k].push(f)}
+    let last=null;
+    for(const k of ['f','r']){
+      if(!groups[k].length)continue;
+      toast(`Reading ${groups[k].map(f=>f.name).join(', ')}…`,600000);
+      const d=await parseCsvFiles(groups[k],k,n=>toast(`Reading ${CFG[k].file} CSV… ${n.toLocaleString('en-IN')} rows`,600000));
+      dsr[k]={...d,generated:new Date().toLocaleString()};ready[k]=1;sel[k]={};
+      srcNote[k]='from uploaded CSV ('+groups[k].map(f=>f.name).join(', ')+') – this browser tab only';last=k;
+    }
+    const idx=TABS.findIndex(t=>t[0]===last&&t[1]==='u');
+    cur=idx;buildTabs();buildFilters();doRender();
+    toast('CSV loaded. To make it permanent use "Upload new".',5000);
+  }catch(err){toast('Upload failed: '+err.message,8000)}
+};
+
+/* ---------- Upload new (commit CSV to GitHub) ---------- */
+const mNew=$('#mNew'),upMsg=m=>$('#upmsg').textContent=m;
+$('#bNew').onclick=()=>{
+  $('#upRepo').value=repoInfo();$('#upTok').value=store.get('gh_token')||'';$('#upRem').checked=!!store.get('gh_token');
+  $('#upFile').value='';$('#upPath').value='';upMsg('');mNew.classList.add('on');
+};
+$('#upCancel').onclick=()=>mNew.classList.remove('on');
+$('#upFile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const k=await peekKind(f);
+  if(!k){upMsg('Columns not recognised as forward or return data.');return}
+  $('#upPath').value=`data/${CFG[k].file}.csv.gz`;
+  upMsg(`Detected ${CFG[k].file} file. Change "Save as" to e.g. data/${CFG[k].file}_part2.csv.gz to add a part instead of replacing.`);
+};
+function b64(bytes){let s='';for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(s)}
+$('#upGo').onclick=async()=>{
+  const repo=$('#upRepo').value.trim(),tok=$('#upTok').value.trim(),f=$('#upFile').files[0],path=$('#upPath').value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo))return upMsg('Enter the repository as owner/name.');
+  if(!tok)return upMsg('Enter a GitHub personal access token.');
+  if(!f)return upMsg('Choose a CSV file.');
+  if(!/^data\/(forward|return)[\w.-]*\.csv(\.gz)?$/.test(path))return upMsg('Save as must look like data/forward.csv.gz or data/return.csv.gz.');
+  try{
+    upMsg('Compressing…');
+    const buf=/\.gz$/i.test(f.name)?await f.arrayBuffer():await new Response(f.stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+    const bytes=new Uint8Array(buf);
+    if(bytes.length>95e6)throw new Error('File is '+(bytes.length/1e6).toFixed(0)+' MB after compression; GitHub allows <100 MB. Split it into parts.');
+    upMsg(`Uploading ${(bytes.length/1e6).toFixed(1)} MB…`);
+    const api=`https://api.github.com/repos/${repo}/contents/${path}`;
+    const H={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'};
+    let sha;const g=await fetch(api,{headers:H});
+    if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw new Error('GitHub '+g.status+(g.status===401?' – bad token':g.status===403?' – token lacks access':''));
+    const body={message:'Update '+path+' from dashboard',content:b64(bytes)};if(sha)body.sha=sha;
+    const r=await fetch(api,{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok)throw new Error('GitHub '+r.status+' '+(await r.text()).slice(0,160));
+    if($('#upRem').checked)store.set('gh_token',tok);else store.del('gh_token');
+    store.set('gh_repo',repo);
+    upMsg('Committed ✔  GitHub Pages refreshes in about 1 min – then press GitHub Sync.');
+  }catch(err){upMsg('Failed: '+err.message)}
+};
+
+showTab(0);
+</script>
+</body>
+</html>
